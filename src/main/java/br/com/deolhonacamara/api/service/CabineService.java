@@ -20,6 +20,7 @@ public class CabineService {
 
     private static final List<FlowDef> FLOWS = List.of(
             new FlowDef("all", SyncFlows.ALL, "Carga completa", "manual"),
+            new FlowDef("parties", SyncFlows.PARTIES, "Partidos", "22:00"),
             new FlowDef("politicians", SyncFlows.POLITICIANS, "Deputados", "23:00"),
             new FlowDef("expenses", SyncFlows.EXPENSES, "Despesas", "01:00"),
             new FlowDef("votes", SyncFlows.VOTINGS, "Votações", "02:00"),
@@ -65,6 +66,7 @@ public class CabineService {
         syncRunControl.clear(flow.flow());
         switch (flow.code()) {
             case "all" -> syncService.syncAll();
+            case "parties" -> syncService.syncParties();
             case "politicians" -> syncService.syncPoliticians();
             case "expenses" -> syncService.syncExpenses();
             case "votes" -> syncService.syncVotes();

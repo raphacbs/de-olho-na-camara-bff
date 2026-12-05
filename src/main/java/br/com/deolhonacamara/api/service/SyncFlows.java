@@ -10,6 +10,7 @@ import java.util.Set;
 public final class SyncFlows {
 
     public static final String POLITICIANS = "Politicians";
+    public static final String PARTIES = "Parties";
     public static final String EXPENSES = "Expenses";
     public static final String VOTINGS = "Votings";
     public static final String SPEECHES = "Speeches";
@@ -20,6 +21,7 @@ public final class SyncFlows {
     public static final String ZONE = "America/Recife";
 
     public static final Map<String, String> DEFAULT_CRONS = Map.of(
+            PARTIES, "0 0 22 * * *",
             POLITICIANS, "0 0 23 * * *",
             EXPENSES, "0 0 1 * * *",
             VOTINGS, "0 0 2 * * *",

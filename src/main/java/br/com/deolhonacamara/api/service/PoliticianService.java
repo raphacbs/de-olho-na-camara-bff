@@ -4,8 +4,10 @@ package br.com.deolhonacamara.api.service;
 import br.com.deolhonacamara.api.BusinessCode;
 import br.com.deolhonacamara.api.mapper.Mapper;
 import br.com.deolhonacamara.api.model.PageResponse;
+import br.com.deolhonacamara.api.model.PartyEntity;
 import br.com.deolhonacamara.api.model.PoliticianEntity;
 import br.com.deolhonacamara.api.repository.ExpenseRepository;
+import br.com.deolhonacamara.api.repository.PartyRepository;
 import br.com.deolhonacamara.api.repository.PoliticianRepository;
 import br.com.deolhonacamara.api.repository.PropositionRepository;
 import br.com.deolhonacamara.exception.BusinessException;
@@ -30,6 +32,7 @@ import java.util.stream.Collectors;
 public class PoliticianService {
 
     private final PoliticianRepository repository;
+    private final PartyRepository partyRepository;
     private final PropositionRepository propositionRepository;
     private final ExpenseRepository expenseRepository;
     private final Mapper mapper = Mapper.INSTANCE;
@@ -51,6 +54,7 @@ public class PoliticianService {
 
         log.debug("Fetching politicians for year: {}", currentYear);
         List<PoliticianEntity> politicians = pageRes.getContent();
+        applyLogos(politicians, partyRepository.findAll());
         List<Integer> politicianIds = politicians.stream().map(PoliticianEntity::getId).toList();
 
         Map<Integer, Integer> propositionsCount =
@@ -72,6 +76,7 @@ public class PoliticianService {
             politician.setPropositionsTotal(propositions);
             politician.setExpenseTotal(expenses);
             politician.setIsFollowed(isFollowed);
+            showCivilName(politician);
             return mapper.toDto(politician);
         }).collect(Collectors.toList());
 
@@ -91,6 +96,7 @@ public class PoliticianService {
 
         return repository.findById(id)
                 .map(politician -> {
+                    applyLogos(List.of(politician), partyRepository.findAll());
                     Integer propositionsCount = propositionRepository.countByPoliticianIdAndYear(politician.getId(), targetYear);
                     Integer expenseCount = expenseRepository.countByPoliticianIdAndYear(politician.getId(), targetYear);
                     Boolean isFollowed = userId != null ? repository.isFollowedByUser(userId, politician.getId()) : false;
@@ -101,6 +107,7 @@ public class PoliticianService {
                     politician.setPropositionsTotal(propositionsCount);
                     politician.setExpenseTotal(expenseCount);
                     politician.setIsFollowed(isFollowed);
+                    showCivilName(politician);
                     return mapper.toDto(politician);
                 })
                 .orElseThrow(() -> new BusinessException(BusinessCode.POLITICIAN_NOT_FOUND, "Politician not found"));
@@ -114,6 +121,7 @@ public class PoliticianService {
         log.debug("Fetching followed politicians for user {} for year: {}", userId, currentYear);
 
         List<PoliticianEntity> politicians = pageRes.getContent();
+        applyLogos(politicians, partyRepository.findAll());
         List<Integer> politicianIds = politicians.stream().map(PoliticianEntity::getId).toList();
 
         Map<Integer, Integer> propositionsCount =
@@ -131,6 +139,7 @@ public class PoliticianService {
             politician.setPropositionsTotal(propositions);
             politician.setExpenseTotal(expenses);
             politician.setIsFollowed(true);
+            showCivilName(politician);
             return mapper.toDto(politician);
         }).collect(Collectors.toList());
 
@@ -143,11 +152,25 @@ public class PoliticianService {
         return portabilidadeResponseDto;
     }
 
+    private static void showCivilName(PoliticianEntity politician) {
+        String civil = politician.getCivilName();
+        if (civil == null || civil.isBlank()) {
+            return;
+        }
+        politician.setName(CivilNames.present(civil));
+    }
+
     public void follow(UUID userId, Integer politicianId) {
         repository.followPolitician(userId, politicianId);
     }
 
     public void unfollow(UUID userId, Integer politicianId) {
         repository.unfollowPolitician(userId, politicianId);
+    }
+
+    private void applyLogos(List<PoliticianEntity> politicians, List<PartyEntity> parties) {
+        for (PoliticianEntity politician : politicians) {
+            politician.setPartyLogoUrl(PartyLogos.logo(parties, politician.getPartyUri(), politician.getParty()));
+        }
     }
 }

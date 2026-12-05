@@ -45,6 +45,18 @@ public class SyncController implements SyncApi {
     }
 
     @Override
+    public ResponseEntity<SyncResponse> syncParties() {
+        log.info("Sync parties endpoint called");
+        syncService.syncParties();
+
+        SyncResponse response = new SyncResponse();
+        response.setMessage("Party synchronization started successfully");
+        response.setStatus("ACCEPTED");
+
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+    }
+
+    @Override
     public ResponseEntity<SyncResponse> syncExpenses() {
         log.info("Sync expenses endpoint called");
         syncService.syncExpenses();

@@ -98,6 +98,7 @@ public class SyncScheduleRegistrar {
 
     private void dispatch(String flow) {
         switch (flow) {
+            case SyncFlows.PARTIES -> syncService.syncParties();
             case SyncFlows.POLITICIANS -> syncService.syncPoliticians();
             case SyncFlows.EXPENSES -> syncService.syncExpenses();
             case SyncFlows.VOTINGS -> syncService.syncVotes();

@@ -21,6 +21,9 @@ public class DeputadosBodyDto implements Serializable {
     
     @JsonProperty("nome")
     private String nome;
+
+    @JsonProperty("nomeCivil")
+    private String nomeCivil;
     
     @JsonProperty("siglaPartido")
     private String siglaPartido;

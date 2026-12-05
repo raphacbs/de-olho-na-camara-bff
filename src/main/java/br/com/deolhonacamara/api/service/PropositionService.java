@@ -231,6 +231,7 @@ public class PropositionService {
         dto.setParty(p.getParty());
         dto.setPhotoUrl(p.getPhotoUrl());
         dto.setState(p.getState());
+        dto.setPartyLogoUrl(p.getPartyLogoUrl());
         return dto;
     }
 }

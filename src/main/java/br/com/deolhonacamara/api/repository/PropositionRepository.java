@@ -463,7 +463,9 @@ public class PropositionRepository {
 
         StringBuilder sql = new StringBuilder("""
         SELECT p.*,
-               (SELECT json_agg(json_build_object('id', pol.id, 'name', pol.name, 'party', pol.party, 'photoUrl', pol.photo_url, 'state', pol.state))
+               (SELECT json_agg(json_build_object('id', pol.id, 'name', pol.name, 'party', pol.party, 'photoUrl', pol.photo_url, 'state', pol.state, 'partyLogoUrl', 
+        """ + PartyLogoSql.scalar("pol") + """
+                ))
                 FROM politicians pol
                 JOIN politician_proposition pp ON pol.id = pp.politician_id
                 WHERE pp.proposition_id = p.id
@@ -737,7 +739,9 @@ public class PropositionRepository {
     public Optional<PropositionDTO> findById(Integer id) {
         String sql = """
             SELECT p.*,
-                   (SELECT json_agg(json_build_object('id', pol.id, 'name', pol.name, 'party', pol.party, 'photoUrl', pol.photo_url, 'state', pol.state))
+                   (SELECT json_agg(json_build_object('id', pol.id, 'name', pol.name, 'party', pol.party, 'photoUrl', pol.photo_url, 'state', pol.state, 'partyLogoUrl', 
+            """ + PartyLogoSql.scalar("pol") + """
+                    ))
                     FROM politicians pol
                     JOIN politician_proposition pp ON pol.id = pp.politician_id
                     WHERE pp.proposition_id = p.id

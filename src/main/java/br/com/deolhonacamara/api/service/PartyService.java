@@ -19,7 +19,7 @@ public class PartyService {
     private final Mapper mapper = Mapper.INSTANCE;
 
     public List<PartyDto> getAll() {
-        return repository.findAll().stream()
+        return PartyLogos.onePerAcronym(repository.findAll()).stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }

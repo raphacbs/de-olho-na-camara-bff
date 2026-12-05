@@ -53,6 +53,7 @@ public class PoliticianSyncJob {
                     PoliticianEntity p = PoliticianEntity.builder()
                             .id((Integer) deputadosBodyDto.getId())
                             .name(deputadosBodyDto.getNome())
+                            .civilName(civilNameOf(deputadosBodyDto.getId()))
                             .party(deputadosBodyDto.getSiglaPartido())
                             .partyUri(deputadosBodyDto.getUriPartido())
                             .state(deputadosBodyDto.getSiglaUf())
@@ -87,6 +88,23 @@ public class PoliticianSyncJob {
             }
         } finally {
             syncExecutionGate.release(SyncFlows.POLITICIANS);
+        }
+    }
+
+    private String civilNameOf(Integer id) {
+        try {
+            var detail = camaraDeputadosService.getDeputadoById(id);
+            if (detail == null || detail.getDados() == null) {
+                return null;
+            }
+            String civil = detail.getDados().getNomeCivil();
+            if (civil == null || civil.isBlank()) {
+                return null;
+            }
+            return civil.trim();
+        } catch (Exception e) {
+            log.warn("Could not load civil name for politician {}: {}", id, e.getMessage());
+            return null;
         }
     }
 }

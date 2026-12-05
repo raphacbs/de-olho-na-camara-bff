@@ -16,5 +16,9 @@ public class PartyEntity {
     private String acronym;
     private String name;
     private Integer electoralNumber;
+    private Integer camaraId;
+    private String logoUrl;
+    private String uri;
+    private Boolean inExercise;
     private LocalDateTime createdAt;
 }

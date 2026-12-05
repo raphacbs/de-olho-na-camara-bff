@@ -65,8 +65,8 @@ public class HomeScreenController implements SduiApi {
 
         Map<String, Object> filters = new HashMap<>();
         if (name != null && !name.isBlank()) filters.put("name", name);
-        if (party != null && !party.isBlank()) filters.put("party", party);
-        if (state != null && !state.isBlank()) filters.put("state", state);
+        if (party != null && !party.isBlank()) filters.put("party", splitCsv(party));
+        if (state != null && !state.isBlank()) filters.put("state", splitCsv(state));
         if (isFollowed != null) filters.put("isFollowed", isFollowed);
         if (year != null) filters.put("year", year);
 
@@ -117,6 +117,13 @@ public class HomeScreenController implements SduiApi {
         int s = size != null ? size : 20;
         var screen = expensesScreenService.buildExpensesScreen(id, year, month, p, s);
         return ResponseEntity.ok(screen);
+    }
+
+    private static List<String> splitCsv(String value) {
+        return java.util.Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(part -> !part.isEmpty())
+                .toList();
     }
 
     private String getAuthorizationHeader() {

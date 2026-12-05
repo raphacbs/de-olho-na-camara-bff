@@ -267,6 +267,29 @@ public class CamaraDeputadosService {
         return shepherd.request();
     }
 
+    public PartidosResponseBodyDto getPartidos(Map<String, Object> params) {
+        HTTPShepherd<Void, PartidosResponseBodyDto> shepherd = HTTPShepherd
+                .<Void, PartidosResponseBodyDto>builder(httpClient, environment, PartidosResponseBodyDto.class, objectMapper)
+                .url(config.getApiCamaraBaseUrl())
+                .endpoint("/partidos")
+                .timeout(config.getTimeout())
+                .contentType("application/json")
+                .repository(httpShepherdRepository)
+                .build();
+        return params == null || params.isEmpty() ? shepherd.request() : shepherd.request(params);
+    }
+
+    public PartidoIdResponseBodyDto getPartidoById(Integer partidoId) {
+        HTTPShepherd<Void, PartidoIdResponseBodyDto> shepherd = HTTPShepherd
+                .<Void, PartidoIdResponseBodyDto>builder(httpClient, environment, PartidoIdResponseBodyDto.class, objectMapper)
+                .url(config.getApiCamaraBaseUrl())
+                .endpoint("/partidos/" + partidoId)
+                .timeout(config.getTimeout())
+                .contentType("application/json")
+                .repository(httpShepherdRepository)
+                .build();
+        return shepherd.request();
+    }
 
     /**
      * ATENÇÃO: Este endpoint não existe na API REST v2 da Câmara dos Deputados.

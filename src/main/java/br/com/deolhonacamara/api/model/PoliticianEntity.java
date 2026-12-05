@@ -14,8 +14,10 @@ import java.time.LocalDateTime;
 public class PoliticianEntity {
     private Integer id;
     private String name;
+    private String civilName;
     private String party;
     private String partyUri;
+    private String partyLogoUrl;
     private String state;
     private Integer legislatureId;
     private String email;

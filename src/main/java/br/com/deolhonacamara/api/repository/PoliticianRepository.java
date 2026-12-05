@@ -20,11 +20,12 @@ public class PoliticianRepository {
     public void upsertPolitician(PoliticianEntity politician) {
         String sql = """
             INSERT INTO politicians
-                (id, name, party, party_uri, state, legislature_id, email, uri, photo_url, updated_at)
+                (id, name, civil_name, party, party_uri, state, legislature_id, email, uri, photo_url, updated_at)
             VALUES
-                (:id, :name, :party, :partyUri, :state, :legislatureId, :email, :uri, :photoUrl, CURRENT_TIMESTAMP)
+                (:id, :name, :civilName, :party, :partyUri, :state, :legislatureId, :email, :uri, :photoUrl, CURRENT_TIMESTAMP)
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
+                civil_name = COALESCE(EXCLUDED.civil_name, politicians.civil_name),
                 party = EXCLUDED.party,
                 party_uri = EXCLUDED.party_uri,
                 state = EXCLUDED.state,
@@ -35,17 +36,17 @@ public class PoliticianRepository {
                 updated_at = CURRENT_TIMESTAMP;
         """;
 
-        var params = Map.of(
-                "id", politician.getId(),
-                "name", politician.getName(),
-                "party", politician.getParty(),
-                "partyUri", politician.getPartyUri(),
-                "state", politician.getState(),
-                "legislatureId", politician.getLegislatureId(),
-                "email", politician.getEmail(),
-                "uri", politician.getUri(),
-                "photoUrl", politician.getPhotoUrl()
-        );
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", politician.getId());
+        params.put("name", politician.getName());
+        params.put("civilName", politician.getCivilName());
+        params.put("party", politician.getParty());
+        params.put("partyUri", politician.getPartyUri());
+        params.put("state", politician.getState());
+        params.put("legislatureId", politician.getLegislatureId());
+        params.put("email", politician.getEmail());
+        params.put("uri", politician.getUri());
+        params.put("photoUrl", politician.getPhotoUrl());
 
         jdbcTemplate.update(sql, params);
     }
@@ -58,7 +59,7 @@ public class PoliticianRepository {
         // ---- Filtros dinâmicos ----
         if (filters.containsKey("name")) {
             where.append(where.isEmpty() ? " WHERE " : " AND ");
-            where.append(" name ILIKE :name ");
+            where.append(" (name ILIKE :name OR civil_name ILIKE :name) ");
             params.put("name", "%" + filters.get("name") + "%");
         }
 
@@ -76,7 +77,7 @@ public class PoliticianRepository {
 
         // ---- SQL de conteúdo ----
         String sql = """
-        SELECT id, name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
+        SELECT id, name, civil_name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
         FROM politicians
     """ + where +
                 """
@@ -114,7 +115,7 @@ public class PoliticianRepository {
 
         // ---- Filtros dinâmicos ----
         if (filters.containsKey("name")) {
-            where.append(" AND p.name ILIKE :name ");
+            where.append(" AND (p.name ILIKE :name OR p.civil_name ILIKE :name) ");
             params.put("name", "%" + filters.get("name") + "%");
         }
 
@@ -129,7 +130,7 @@ public class PoliticianRepository {
         }
 
         String sql = """
-            SELECT p.id, p.name, p.party, p.party_uri, p.state, p.legislature_id, p.email, p.uri, p.photo_url,
+            SELECT p.id, p.name, p.civil_name, p.party, p.party_uri, p.state, p.legislature_id, p.email, p.uri, p.photo_url,
              p.updated_at, p.created_at
             FROM politicians p
             INNER JOIN user_followed_politicians ufp ON ufp.politician_id = p.id
@@ -156,7 +157,7 @@ public class PoliticianRepository {
 
     public Optional<PoliticianEntity> findById(Integer id) {
         String sql = """
-            SELECT id, name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
+            SELECT id, name, civil_name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
             FROM politicians
             WHERE id = :id
         """;
@@ -245,7 +246,7 @@ public class PoliticianRepository {
         // ---- Filtros dinâmicos padrão ----
         if (filters.containsKey("name")) {
             where.append(where.isEmpty() ? " WHERE " : " AND ");
-            where.append(" p.name ILIKE :name ");
+            where.append(" (p.name ILIKE :name OR p.civil_name ILIKE :name) ");
             params.put("name", "%" + filters.get("name") + "%");
         }
 
@@ -263,7 +264,7 @@ public class PoliticianRepository {
 
         // ---- SQL de conteúdo ----
         String sql = """
-        SELECT id, name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
+        SELECT id, name, civil_name, party, party_uri, state, legislature_id, email, uri, photo_url, created_at, updated_at
         FROM politicians p
     """ + where +
                 """
@@ -289,6 +290,7 @@ public class PoliticianRepository {
         return PoliticianEntity.builder()
                 .id(rs.getInt("id"))
                 .name(rs.getString("name"))
+                .civilName(rs.getString("civil_name"))
                 .party(rs.getString("party"))
                 .partyUri(rs.getString("party_uri"))
                 .state(rs.getString("state"))

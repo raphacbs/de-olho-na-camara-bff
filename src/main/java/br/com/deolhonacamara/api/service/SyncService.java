@@ -14,6 +14,7 @@ import java.time.LocalDate;
 public class SyncService {
 
     private final PoliticianSyncJob politicianSyncJob;
+    private final PartySyncJob partySyncJob;
     private final ExpenseSyncJob expenseSyncJob;
     private final VoteSyncJob voteSyncJob;
     private final SpeechSyncJob speechSyncJob;
@@ -35,6 +36,7 @@ public class SyncService {
     private void runSyncAll() {
         try {
             boolean stopped = false;
+            stopped = runStep(stopped, "parties", partySyncJob::syncParties);
             stopped = runStep(stopped, "politicians", politicianSyncJob::syncPoliticians);
             if (!stopped) {
                 Thread.sleep(2000);
@@ -59,6 +61,12 @@ public class SyncService {
         }
         job.run();
         return syncRunControl.isRequested(SyncFlows.ALL);
+    }
+
+    @Async("syncExecutor")
+    public void syncParties() {
+        log.info("Starting party synchronization...");
+        partySyncJob.syncParties();
     }
 
     @Async("syncExecutor")

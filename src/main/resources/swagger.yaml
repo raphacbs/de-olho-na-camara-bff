@@ -543,6 +543,20 @@ paths:
         '500':
           description: Error starting synchronization
 
+  /api/v1/sync/parties:
+    post:
+      tags: [ Sync ]
+      summary: Trigger synchronization of parties only
+      operationId: syncParties
+      description: Starts an asynchronous synchronization of party ids and logos from the Câmara open data API.
+      responses:
+        '202':
+          description: Synchronization started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResponse'
+
   /api/v1/sync/politicians:
     post:
       tags: [ Sync ]
@@ -1143,6 +1157,9 @@ components:
         partyUri:
           type: string
           example: https://dadosabertos.camara.leg.br/api/v2/partidos/36899
+        partyLogoUrl:
+          type: string
+          example: https://www.camara.leg.br/internet/Deputado/img/partidos/MDB.gif
         state:
           type: string
           example: AP
@@ -1187,6 +1204,9 @@ components:
         party:
           type: string
           example: MDB
+        partyLogoUrl:
+          type: string
+          example: https://www.camara.leg.br/internet/Deputado/img/partidos/MDB.gif
         photoUrl:
           type: string
           example: https://www.camara.leg.br/internet/deputado/bandep/204379.jpg
@@ -1562,7 +1582,8 @@ components:
       properties:
         id:
           type: integer
-          example: 36899
+          description: Chave local do catálogo
+          example: 1
         acronym:
           type: string
           example: MDB
@@ -1572,6 +1593,13 @@ components:
         electoralNumber:
           type: integer
           example: 15
+        camaraId:
+          type: integer
+          description: Id do partido na API Dados Abertos da Câmara
+          example: 36899
+        logoUrl:
+          type: string
+          example: https://www.camara.leg.br/internet/Deputado/img/partidos/MDB.gif
 
     DashboardStatsDto:
       type: object

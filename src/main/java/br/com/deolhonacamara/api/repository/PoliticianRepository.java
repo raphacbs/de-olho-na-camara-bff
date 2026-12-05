@@ -81,7 +81,7 @@ public class PoliticianRepository {
         FROM politicians
     """ + where +
                 """
-                    ORDER BY name ASC
+                    ORDER BY name ASC, id ASC
                     LIMIT :limit OFFSET :offset
                 """;
 
@@ -136,7 +136,7 @@ public class PoliticianRepository {
             INNER JOIN user_followed_politicians ufp ON ufp.politician_id = p.id
         """ + where +
                 """
-                    ORDER BY p.name ASC
+                    ORDER BY p.name ASC, p.id ASC
                     LIMIT :limit OFFSET :offset
                 """;
 
@@ -268,7 +268,7 @@ public class PoliticianRepository {
         FROM politicians p
     """ + where +
                 """
-                    ORDER BY name ASC
+                    ORDER BY name ASC, id ASC
                     LIMIT :limit OFFSET :offset
                 """;
 

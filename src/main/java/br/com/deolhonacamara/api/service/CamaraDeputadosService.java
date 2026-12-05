@@ -268,15 +268,27 @@ public class CamaraDeputadosService {
     }
 
     public PartidosResponseBodyDto getPartidos(Map<String, Object> params) {
+        String query = "";
+        if (params != null && !params.isEmpty()) {
+            Map<String, String> stringParams = new HashMap<>();
+            for (Map.Entry<String, Object> entry : params.entrySet()) {
+                if (entry.getValue() != null) {
+                    stringParams.put(entry.getKey(), entry.getValue().toString());
+                }
+            }
+            if (!stringParams.isEmpty()) {
+                query = "?" + QueryStringBuilder.build(stringParams);
+            }
+        }
         HTTPShepherd<Void, PartidosResponseBodyDto> shepherd = HTTPShepherd
                 .<Void, PartidosResponseBodyDto>builder(httpClient, environment, PartidosResponseBodyDto.class, objectMapper)
                 .url(config.getApiCamaraBaseUrl())
-                .endpoint("/partidos")
+                .endpoint("/partidos" + query)
                 .timeout(config.getTimeout())
                 .contentType("application/json")
                 .repository(httpShepherdRepository)
                 .build();
-        return params == null || params.isEmpty() ? shepherd.request() : shepherd.request(params);
+        return shepherd.request();
     }
 
     public PartidoIdResponseBodyDto getPartidoById(Integer partidoId) {
